@@ -190,6 +190,9 @@
         'codver' => $codver ?? '',
         'sexo' => $sexo ?? '',
     ]);
+    $cursoInfo    = certCursoTexto($curso ?? '', $especialidad ?? '');
+    $curso        = $cursoInfo['curso'];
+    $especialidad = $cursoInfo['especialidad'];
 
     // ── Fecha larga: manual si viene del index, hoy si viene vacía ──
     $fechaTexto = certFechaLarga($fecha ?? ($_GET['fecha'] ?? null));

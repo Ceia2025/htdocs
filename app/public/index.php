@@ -694,6 +694,9 @@ switch ($action) {
         (new CertificadoAlumnoRegularController())->buscar();
         break;
 
+    case 'cert_matricula_pdf':
+        (new CertificadoAlumnoRegularController())->pdfMatricula();
+        break;
 
     case 'reportes_retirados':
         (new ReporteRetiradosController())->index();

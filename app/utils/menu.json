@@ -286,11 +286,6 @@
       "url": "index.php?action=atrasos_lista_curso"
     },
     {
-      "title": "Notas",
-      "desc": "Gestionar notas de alumnos",
-      "url": "index.php?action=notas_panel"
-    },
-    {
       "title": "Planificaciones",
       "desc": "Revisa las planificaciones de todos los docentes por curso y asignatura",
       "url": "index.php?action=planificaciones"

@@ -29,7 +29,7 @@ function saat_icon(string $key, string $classes = 'w-4 h-4'): string
         <div>
             <p class="text-xs font-semibold uppercase tracking-widest text-accent mb-0.5">Reportes · SAAT
             </p>
-            <h1 class="text-2xl font-bold text-strong font-display">Certificado de Alumno Regular</h1>
+            <h1 class="text-2xl font-bold text-strong font-display">Certificados de Alumno</h1>
             <p class="text-sm text-muted mt-0.5">Busca al alumno y selecciona el tipo de certificado a
                 generar</p>
         </div>
@@ -107,12 +107,11 @@ function saat_icon(string $key, string $classes = 'w-4 h-4'): string
         </div>
 
         <!-- Motivo + Botones de descarga -->
-        <div class="px-6 py-5 border-t divider-soft flex flex-col gap-4">
+        <div class="px-6 py-5 flex flex-col gap-5">
 
-            <!-- Contenedor en Grid para la proporción 2/3 y 1/3 -->
+            <!-- Motivo (2/3) + Fecha (1/3) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-                <!-- Motivo (Ocupa 2 de las 3 columnas en pantallas medianas o más grandes) -->
                 <div class="md:col-span-2">
                     <label for="input-motivo" class="block text-xs text-muted uppercase tracking-wide mb-1.5">
                         Motivo del certificado <span class="text-faint">(opcional)</span>
@@ -125,7 +124,6 @@ function saat_icon(string $key, string $classes = 'w-4 h-4'): string
                     </p>
                 </div>
 
-                <!-- Fecha (Ocupa 1 de las 3 columnas) -->
                 <div class="md:col-span-1">
                     <label for="input-fecha" class="block text-xs text-muted uppercase tracking-wide mb-1.5">
                         Indique fecha <span class="text-faint">(opcional)</span>
@@ -140,15 +138,17 @@ function saat_icon(string $key, string $classes = 'w-4 h-4'): string
             </div>
 
             <!-- Botones -->
-            <!-- Botones -->
-            <div class="flex flex-col sm:flex-row gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t divider-soft">
 
                 <!-- Certificado Normal -->
-                <div class="flex-1 flex flex-col gap-2">
-                    <a id="btn-normal-ver" href="#" target="_blank" class="report-btn inline-flex items-center justify-center gap-2 px-5 py-4
-                       font-bold rounded-xl shadow-lg transition text-base">
-                        <?= saat_icon('eye', 'w-5 h-5') ?>
-                        Ver Certificado Normal
+                <div class="flex flex-col gap-2">
+                    <a id="btn-normal-ver" href="#" target="_blank"
+                        class="report-btn inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl shadow-md transition">
+                        <?= saat_icon('eye', 'w-5 h-5 shrink-0') ?>
+                        <span class="flex flex-col items-start leading-tight">
+                            <span class="text-xs font-medium opacity-80">Ver certificado</span>
+                            <span class="text-sm font-bold">Normal</span>
+                        </span>
                     </a>
                     <a id="btn-normal" href="#" target="_blank"
                         class="text-center text-xs text-muted hover:text-strong underline transition">
@@ -156,12 +156,31 @@ function saat_icon(string $key, string $classes = 'w-4 h-4'): string
                     </a>
                 </div>
 
+                <!-- Certificado de Matrícula -->
+                <div class="report-blue flex flex-col gap-2">
+                    <a id="btn-matricula-ver" href="#" target="_blank"
+                        class="report-btn inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl shadow-md transition">
+                        <?= saat_icon('eye', 'w-5 h-5 shrink-0') ?>
+                        <span class="flex flex-col items-start leading-tight">
+                            <span class="text-xs font-medium opacity-80">Ver certificado</span>
+                            <span class="text-sm font-bold">Matrícula</span>
+                        </span>
+                    </a>
+                    <a id="btn-matricula" href="#" target="_blank"
+                        class="text-center text-xs text-muted hover:text-strong underline transition">
+                        Descargar directo sin previsualizar
+                    </a>
+                </div>
+
                 <!-- Certificado con Asistencia -->
-                <div class="flex-1 flex flex-col gap-2">
-                    <a id="btn-asistencia-ver" href="#" target="_blank" class="btn-success inline-flex items-center justify-center gap-2 px-5 py-4
-                       font-bold rounded-xl shadow-lg transition text-base">
-                        <?= saat_icon('eye', 'w-5 h-5') ?>
-                        Ver Certificado con Asistencia
+                <div class="flex flex-col gap-2">
+                    <a id="btn-asistencia-ver" href="#" target="_blank"
+                        class="btn-success inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl shadow-md transition">
+                        <?= saat_icon('eye', 'w-5 h-5 shrink-0') ?>
+                        <span class="flex flex-col items-start leading-tight">
+                            <span class="text-xs font-medium opacity-80">Ver certificado</span>
+                            <span class="text-sm font-bold">Con asistencia</span>
+                        </span>
                     </a>
                     <a id="btn-asistencia" href="#" target="_blank"
                         class="text-center text-xs text-muted hover:text-strong underline transition">
@@ -194,8 +213,9 @@ function saat_icon(string $key, string $classes = 'w-4 h-4'): string
         const inputMotivo = document.getElementById('input-motivo');
         const inputFecha = document.getElementById('input-fecha');
         const btnNormalVer = document.getElementById('btn-normal-ver');
-
         const btnAsistVer = document.getElementById('btn-asistencia-ver');
+        const btnMatricula = document.getElementById('btn-matricula');
+        const btnMatriculaVer = document.getElementById('btn-matricula-ver');
 
         let timer = null;
 
@@ -244,6 +264,9 @@ function saat_icon(string $key, string $classes = 'w-4 h-4'): string
 
             btnAsist.href = `index.php?action=cert_alumno_regular_pdf_asistencia&${base}`;
             btnAsistVer.href = `index.php?action=cert_alumno_regular_pdf_asistencia&${base}&preview=1`;
+
+            btnMatricula.href = `index.php?action=cert_matricula_pdf&${base}`;
+            btnMatriculaVer.href = `index.php?action=cert_matricula_pdf&${base}&preview=1`;
         }
 
         function seleccionar(a) {

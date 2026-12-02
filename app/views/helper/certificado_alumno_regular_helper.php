@@ -105,3 +105,28 @@ if (!function_exists('certDatosAlumno')) {
         ];
     }
 }
+
+/**
+ * Ajusta el nombre del curso y la especialidad solo para los certificados.
+ * No modifica la BD (cursos2.nombre se usa en el resto de SAAT).
+ * Para agregar otra especialidad, suma una línea al $mapa.
+ */
+function certCursoTexto(string $curso, ?string $especialidad = ''): array
+{
+    $mapa = [
+        // patrón en el nombre del curso   => [reemplazo del TP, especialidad]
+        '/\bTP\s+P[áa]rvulos?\b/iu'        => ['TP Técnico',    'Atención de Párvulos'],
+        '/\bTP\s+El[ée]ctric[oa]s?\b/iu'   => ['TP Industrial', 'Electricidad'],
+    ];
+
+    foreach ($mapa as $patron => [$tp, $esp]) {
+        if (preg_match($patron, $curso)) {
+            return [
+                'curso'        => trim(preg_replace($patron, $tp, $curso)),
+                'especialidad' => $esp,
+            ];
+        }
+    }
+
+    return ['curso' => trim($curso), 'especialidad' => trim($especialidad ?? '')];
+}
