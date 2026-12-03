@@ -18,14 +18,25 @@ class ResumenAnamnesis
         'motivo_retoma',
         'salud_problemas', 'salud_problemas_cuales', 'salud_tratamientos', 'salud_tratamientos_detalle',
         'consumo_sustancias', 'red_apoyo',
+        'otros_contactos',
         'vivienda_tipo', 'vivienda_comentarios',
-        'obs_entrevistador', 'fecha_entrevista',
+        'obs_entrevistador', 'nivel_riesgo', 'fecha_entrevista',
     ];
 
     public const ENUMS = [
         'jornada'            => ['diurna', 'vespertina'],
         'consumo_sustancias' => ['si', 'no', 'no_sabe'],
         'vivienda_tipo'      => ['propia', 'arrendada', 'cedida_allegado'],
+        'nivel_riesgo'       => ['alto', 'medio', 'bajo', 'sin_riesgo'],
+    ];
+
+    // Nivel de riesgo: etiqueta + paleta del design system (rojo, naranjo, amarillo, verde).
+    // Fuente única para el perfil, el modal y futuros reportes.
+    public const NIVELES_RIESGO = [
+        'alto'       => ['label' => 'Alto',       'paleta' => 'report-red'],
+        'medio'      => ['label' => 'Medio',      'paleta' => 'report-amber'],
+        'bajo'       => ['label' => 'Bajo',       'paleta' => 'report-yellow'],
+        'sin_riesgo' => ['label' => 'Sin riesgo', 'paleta' => 'report-emerald'],
     ];
 
     private const ENTEROS   = ['apoderado_edad', 'total_integrantes'];
@@ -110,6 +121,14 @@ class ResumenAnamnesis
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id' => $anamnesisId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Etiqueta y paleta de un nivel de riesgo (null si no está registrado o no es válido) */
+    public static function nivelRiesgo(?string $clave): ?array
+    {
+        return ($clave !== null && isset(self::NIVELES_RIESGO[$clave]))
+            ? self::NIVELES_RIESGO[$clave]
+            : null;
     }
 
     /* ======================== ESCRITURA ======================== */

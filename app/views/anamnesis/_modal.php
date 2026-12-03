@@ -14,6 +14,7 @@
  * Botón que abre el modal: cualquier elemento con el atributo data-abrir-anamnesis
  */
 require_once __DIR__ . '/../../controllers/AnamnesisResumenController.php';
+require_once __DIR__ . '/../../models/ResumenAnamnesis.php';
 
 $e = fn($v) => htmlspecialchars((string) ($v ?? ''), ENT_QUOTES, 'UTF-8');
 
@@ -113,6 +114,12 @@ $rolSesion = $_SESSION['user']['rol'] ?? '';
 $lbl = 'block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5';
 $inp = 'input-field w-full rounded-lg px-3 py-2 text-sm';
 $h3 = 'text-sm font-bold uppercase tracking-wider text-accent mb-4';
+
+// Botón de nivel de riesgo: el punto muestra siempre el color; al marcarlo se pinta completo
+$pillRiesgo = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 text-sm font-semibold text-soft transition
+               border-[var(--r-border)]
+               peer-checked:bg-[var(--r-soft)] peer-checked:border-[var(--r-accent)] peer-checked:text-[var(--r-accent)]
+               peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1';
 ?>
 
 <div id="modalAnamnesis" class="fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true"
@@ -412,6 +419,14 @@ $h3 = 'text-sm font-bold uppercase tracking-wider text-accent mb-4';
                             <textarea name="red_apoyo" rows="2"
                                 class="<?= $inp ?> resize-y"><?= $e($val('red_apoyo')) ?></textarea>
                         </div>
+
+                        <div>
+                            <label class="<?= $lbl ?>">Otros contactos</label>
+                            <p class="text-xs text-faint mb-2">Texto libre: otras personas de contacto, teléfonos,
+                                instituciones o cualquier dato que se consulte durante la entrevista.</p>
+                            <textarea name="otros_contactos" rows="4"
+                                class="<?= $inp ?> resize-y"><?= $e($val('otros_contactos')) ?></textarea>
+                        </div>
                     </div>
                 </section>
 
@@ -442,7 +457,32 @@ $h3 = 'text-sm font-bold uppercase tracking-wider text-accent mb-4';
                 <section class="pt-6 border-t divider-soft">
                     <h3 class="<?= $h3 ?>">VIII. Observaciones generales del entrevistador</h3>
                     <textarea name="obs_entrevistador" rows="4"
-                        class="<?= $inp ?> resize-y mb-4"><?= $e($val('obs_entrevistador')) ?></textarea>
+                        class="<?= $inp ?> resize-y mb-5"><?= $e($val('obs_entrevistador')) ?></textarea>
+
+                    <!-- Nivel de riesgo -->
+                    <div class="mb-5">
+                        <span class="<?= $lbl ?>">Nivel de riesgo del estudiante</span>
+                        <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Nivel de riesgo">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="nivel_riesgo" value="" class="peer sr-only"
+                                    <?= $chk('nivel_riesgo', '') ?>>
+                                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-dashed divider-soft text-sm font-semibold text-muted transition
+                                             peer-checked:text-strong peer-checked:border-solid peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1">
+                                    Sin definir
+                                </span>
+                            </label>
+                            <?php foreach (ResumenAnamnesis::NIVELES_RIESGO as $clave => $nivel): ?>
+                                <label class="<?= $e($nivel['paleta']) ?> cursor-pointer">
+                                    <input type="radio" name="nivel_riesgo" value="<?= $e($clave) ?>" class="peer sr-only"
+                                        <?= $chk('nivel_riesgo', $clave) ?>>
+                                    <span class="<?= $pillRiesgo ?>">
+                                        <span class="w-3 h-3 rounded-full flex-shrink-0" style="background: var(--r-accent);"></span>
+                                        <?= $e($nivel['label']) ?>
+                                    </span>
+                                </label>
+                            <?php endforeach ?>
+                        </div>
+                    </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                         <div>

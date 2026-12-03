@@ -36,18 +36,18 @@ $iniciales = strtoupper(
 $esRetirado = !empty($alumno['deleted_at']);
 
 /* ================= ANAMNESIS: datos ================= */
-$puedeVerAnamnesis    = AuthController::puede('anamnesis_ver') || AuthController::puede('anamnesis_form');
+$puedeVerAnamnesis = AuthController::puede('anamnesis_ver') || AuthController::puede('anamnesis_form');
 $puedeEditarAnamnesis = AuthController::puede('anamnesis_guardar');
 
-$anamnesisActual    = false;
+$anamnesisActual = false;
 $historialAnamnesis = [];
-$anioActualId       = null;
-$anioActualLabel    = '';
-$flashAnamnesis     = null;
+$anioActualId = null;
+$anioActualLabel = '';
+$flashAnamnesis = null;
 
 if ($puedeVerAnamnesis) {
-    $aniosAnamnesis  = (new Anio())->getAll();
-    $anioActualId    = $aniosAnamnesis[0]['id'] ?? null;
+    $aniosAnamnesis = (new Anio())->getAll();
+    $anioActualId = $aniosAnamnesis[0]['id'] ?? null;
     $anioActualLabel = (string) ($aniosAnamnesis[0]['anio'] ?? '');
 
     $anamnesisModel = new ResumenAnamnesis();
@@ -61,9 +61,9 @@ if ($puedeVerAnamnesis) {
     $flashAnamnesis = AnamnesisResumenController::consumirFlash();
 }
 
-$mapJornada  = ['diurna' => 'Diurna', 'vespertina' => 'Vespertina'];
+$mapJornada = ['diurna' => 'Diurna', 'vespertina' => 'Vespertina'];
 $mapVivienda = ['propia' => 'Propia', 'arrendada' => 'Arrendada', 'cedida_allegado' => 'Cedida / allegado'];
-$mapConsumo  = ['si' => 'Sí', 'no' => 'No', 'no_sabe' => 'No sabe / No responde'];
+$mapConsumo = ['si' => 'Sí', 'no' => 'No', 'no_sabe' => 'No sabe / No responde'];
 
 $siNo = fn($v) => $v === null || $v === '' ? null : ((int) $v === 1 ? 'Sí' : 'No');
 
@@ -88,6 +88,12 @@ $chipAn = function (string $label, ?string $texto, string $paleta): string {
 };
 $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
     $v === null || $v === '' ? 'chip-counter' : ((int) $v === 1 ? $siPaleta : 'report-emerald');
+
+// Chip de nivel de riesgo (rojo / naranjo / amarillo / verde; gris si no está registrado)
+$chipRiesgo = function (?string $clave) use ($chipAn): string {
+    $nivel = ResumenAnamnesis::nivelRiesgo($clave);
+    return $chipAn('Riesgo', $nivel['label'] ?? null, $nivel['paleta'] ?? 'chip-counter');
+};
 ?>
 
 <main class="min-h-screen pb-20">
@@ -123,7 +129,6 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
                             </span>
                         <?php endif ?>
                     </div>
-
                     <p class="text-muted text-sm flex flex-wrap items-center gap-1">
                         RUN: <span
                             class="text-soft font-medium"><?= htmlspecialchars($alumno['run'] . '-' . $alumno['codver']) ?></span>
@@ -189,13 +194,16 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
 
                 <!-- Encabezado -->
                 <div class="px-6 py-4 border-b divider-soft flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <?= saat_icon('brain', 'w-5 h-5 text-muted') ?>
                         <h2 class="text-base font-semibold text-strong">Anamnesis</h2>
                         <?php if ($anioActualLabel !== ''): ?>
                             <span class="report-badge report-emerald px-2.5 py-0.5 rounded-full text-xs font-bold">
                                 <?= htmlspecialchars($anioActualLabel) ?>
                             </span>
+                        <?php endif ?>
+                        <?php if ($anamnesisActual): ?>
+                            <?= $chipRiesgo($anamnesisActual['nivel_riesgo'] ?? null) ?>
                         <?php endif ?>
                     </div>
                     <?php if ($puedeEditarAnamnesis && $anioActualId): ?>
@@ -210,7 +218,8 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
                 <!-- Mensaje de resultado -->
                 <?php if (!empty($flashAnamnesis)): ?>
                     <div class="px-6 pt-5">
-                        <div class="<?= $flashAnamnesis['tipo'] === 'ok' ? 'banner-success' : 'banner-danger' ?> text-sm px-4 py-3 rounded-xl">
+                        <div
+                            class="<?= $flashAnamnesis['tipo'] === 'ok' ? 'banner-success' : 'banner-danger' ?> text-sm px-4 py-3 rounded-xl">
                             <?= htmlspecialchars($flashAnamnesis['mensaje']) ?>
                         </div>
                     </div>
@@ -243,17 +252,18 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
                                 'Consumo de sustancias',
                                 $mapConsumo[$a['consumo_sustancias'] ?? ''] ?? null,
                                 match ($a['consumo_sustancias'] ?? null) {
-                                    'si'      => 'report-red',
-                                    'no'      => 'report-emerald',
+                                    'si' => 'report-red',
+                                    'no' => 'report-emerald',
                                     'no_sabe' => 'report-amber',
-                                    default   => 'chip-counter',
+                                    default => 'chip-counter',
                                 }
                             ) ?>
                         </div>
 
                         <!-- Detalle completo (solo lectura) -->
                         <details class="group rounded-xl border divider-soft">
-                            <summary class="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-accent flex items-center justify-between list-none">
+                            <summary
+                                class="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-accent flex items-center justify-between list-none">
                                 Ver anamnesis completa
                                 <span class="transition-transform group-open:rotate-180">▾</span>
                             </summary>
@@ -295,7 +305,8 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
                                                         <tr class="text-soft">
                                                             <td class="py-2 pr-3"><?= htmlspecialchars($int['nombre']) ?></td>
                                                             <td class="py-2 pr-3"><?= htmlspecialchars($int['edad'] ?? '—') ?></td>
-                                                            <td class="py-2 pr-3"><?= htmlspecialchars($int['parentesco'] ?? '—') ?></td>
+                                                            <td class="py-2 pr-3"><?= htmlspecialchars($int['parentesco'] ?? '—') ?>
+                                                            </td>
                                                             <td class="py-2 pr-3"><?= htmlspecialchars($int['ocupacion'] ?? '—') ?></td>
                                                             <td class="py-2"><?= htmlspecialchars($int['centro_salud'] ?? '—') ?></td>
                                                         </tr>
@@ -334,13 +345,22 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
                                 </section>
 
                                 <section>
+                                    <?= $tituloAn('Otros contactos') ?>
+                                    <?= $textoAn('Detalle', $a['otros_contactos'] ?? null) ?>
+                                </section>
+
+                                <section>
                                     <?= $tituloAn('Vivienda') ?>
                                     <?= $textoAn('Comentarios', $a['vivienda_comentarios']) ?>
                                 </section>
 
-                                <section>
+                                <section class="space-y-3">
                                     <?= $tituloAn('Observaciones del entrevistador') ?>
                                     <?= $textoAn('Observaciones', $a['obs_entrevistador']) ?>
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xs text-muted uppercase tracking-wider">Nivel de riesgo</span>
+                                        <?= $chipRiesgo($a['nivel_riesgo'] ?? null) ?>
+                                    </div>
                                 </section>
 
                                 <?php if (!empty($a['modificado_por_nombre']) && !empty($a['updated_at'])): ?>
@@ -355,7 +375,8 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
                 <?php else: ?>
                     <div class="px-6 py-8 flex flex-col items-center gap-3 text-center">
                         <p class="text-muted text-sm italic">
-                            No hay anamnesis registrada para <?= $anioActualLabel !== '' ? 'el año ' . htmlspecialchars($anioActualLabel) : 'el año actual' ?>.
+                            No hay anamnesis registrada para
+                            <?= $anioActualLabel !== '' ? 'el año ' . htmlspecialchars($anioActualLabel) : 'el año actual' ?>.
                         </p>
                         <?php if ($puedeEditarAnamnesis && $anioActualId): ?>
                             <button type="button" data-abrir-anamnesis
@@ -376,9 +397,12 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
                         <div class="divide-y divider-soft">
                             <?php foreach ($historialAnamnesis as $h): ?>
                                 <details class="group">
-                                    <summary class="cursor-pointer select-none px-6 py-3 flex flex-wrap items-center justify-between gap-2 list-none">
-                                        <span class="flex items-center gap-3">
-                                            <span class="text-sm font-semibold text-strong"><?= htmlspecialchars($h['anio_escolar']) ?></span>
+                                    <summary
+                                        class="cursor-pointer select-none px-6 py-3 flex flex-wrap items-center justify-between gap-2 list-none">
+                                        <span class="flex flex-wrap items-center gap-3">
+                                            <span
+                                                class="text-sm font-semibold text-strong"><?= htmlspecialchars($h['anio_escolar']) ?></span>
+                                            <?= $chipRiesgo($h['nivel_riesgo'] ?? null) ?>
                                             <span class="text-xs text-muted">
                                                 <?= htmlspecialchars($h['realizado_por']) ?>
                                                 <?= !empty($h['relacion']) ? '(' . htmlspecialchars($h['relacion']) . ')' : '' ?>
@@ -397,6 +421,7 @@ $paletaSiNo = fn($v, string $siPaleta = 'report-amber') =>
                                     <div class="px-6 pb-5 space-y-3">
                                         <?= $textoAn('Motivo por el que retomó estudios', $h['motivo_retoma']) ?>
                                         <?= $textoAn('Observaciones', $h['observaciones']) ?>
+                                        <?= $textoAn('Otros contactos', $h['otros_contactos'] ?? null) ?>
                                         <?= $textoAn('Observaciones del entrevistador', $h['obs_entrevistador']) ?>
                                     </div>
                                 </details>
